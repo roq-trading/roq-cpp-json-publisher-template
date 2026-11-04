@@ -76,15 +76,17 @@ void Controller::dispatch() {
 
 // io::sys::Signal::Handler
 
-void Controller::operator()(io::sys::Signal::Event const &event) {
-  log::warn("*** SIGNAL: {} ***"sv, event.type);
+void Controller::operator()(Trace<io::sys::Signal::Event> const &event) {
+  auto &[trace_info, signal] = event;
+  log::warn("*** SIGNAL: {} ***"sv, signal.type);
   (*dispatcher_).stop();
 }
 
 // io::sys::Timer
 
-void Controller::operator()(io::sys::Timer::Event const &event) {
-  auto now = event.now;
+void Controller::operator()(Trace<io::sys::Timer::Event> const &event) {
+  auto &[trace_info, timer] = event;
+  auto now = timer.now;
   if (next_heartbeat_ < now) {
     for (auto &[_, session] : sessions_) {
       (*session).ping(now);

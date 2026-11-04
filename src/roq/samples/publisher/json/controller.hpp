@@ -39,11 +39,11 @@ struct Controller final : public io::sys::Signal::Handler,
  protected:
   // io::sys::Signal::Handler
 
-  void operator()(io::sys::Signal::Event const &) override;
+  void operator()(Trace<io::sys::Signal::Event> const &) override;
 
   // io::sys::Timer
 
-  void operator()(io::sys::Timer::Event const &) override;
+  void operator()(Trace<io::sys::Timer::Event> const &) override;
 
   // io::net::tcp::Listener::Handler
 

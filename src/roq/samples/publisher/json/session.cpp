@@ -107,13 +107,14 @@ void Session::ping(std::chrono::nanoseconds now) {
 
 // web::rest::Server::Handler
 
-void Session::operator()(web::rest::Server::Disconnected const &) {
+void Session::operator()(Trace<web::rest::Server::Disconnected> const &) {
   log::info("[{}] Disconnected"sv, session_id_);
   last_refresh_ = clock::get_system();
   disconnect();
 }
 
-void Session::operator()(web::rest::Server::Request const &request) {
+void Session::operator()(Trace<web::rest::Server::Request> const &event) {
+  auto &[trace_info, request] = event;
   log::info("[{}] Request"sv, session_id_);
   last_refresh_ = clock::get_system();
   if (request.headers.connection.has(web::http::Connection::UPGRADE)) {
@@ -125,7 +126,8 @@ void Session::operator()(web::rest::Server::Request const &request) {
   }
 }
 
-void Session::operator()(web::rest::Server::Text const &) {
+void Session::operator()(Trace<web::rest::Server::Text> const &event) {
+  auto &[trace_info, text] = event;
   log::debug("[{}] Text"sv, session_id_);
   last_refresh_ = clock::get_system();
   switch (state_) {
@@ -141,7 +143,8 @@ void Session::operator()(web::rest::Server::Text const &) {
   }
 }
 
-void Session::operator()(web::rest::Server::Binary const &) {
+void Session::operator()(Trace<web::rest::Server::Binary> const &event) {
+  auto &[trace_info, binary] = event;
   log::debug("[{}] Binary"sv, session_id_);
   last_refresh_ = clock::get_system();
   switch (state_) {
