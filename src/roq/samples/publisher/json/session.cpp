@@ -129,7 +129,7 @@ void Session::operator()(Trace<web::rest::Server::Request> const &event) {
 void Session::operator()(Trace<web::rest::Server::Text> const &event) {
   auto &[trace_info, text] = event;
   log::debug("[{}] Text"sv, session_id_);
-  last_refresh_ = clock::get_system();
+  last_refresh_ = trace_info.origin_create_time;
   switch (state_) {
     using enum State;
     case CONNECTED:
@@ -146,7 +146,7 @@ void Session::operator()(Trace<web::rest::Server::Text> const &event) {
 void Session::operator()(Trace<web::rest::Server::Binary> const &event) {
   auto &[trace_info, binary] = event;
   log::debug("[{}] Binary"sv, session_id_);
-  last_refresh_ = clock::get_system();
+  last_refresh_ = trace_info.origin_create_time;
   switch (state_) {
     using enum State;
     case CONNECTED:
