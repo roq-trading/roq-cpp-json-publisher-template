@@ -8,6 +8,8 @@
 
 #include "roq/io/sys/scheduler.hpp"
 
+#include "roq/client/factory.hpp"
+
 using namespace std::literals;
 using namespace std::chrono_literals;
 
@@ -39,7 +41,7 @@ auto create_tcp_listener(auto &handler, auto &settings, auto &context) {
 }
 
 auto create_dispatcher(auto &settings, auto &config, auto &context, auto &connections) {
-  return client::Poller::create(settings, config, context, connections);
+  return client::Factory::create_poller(settings, config, context, connections);
 }
 }  // namespace
 
